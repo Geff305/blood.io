@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | BloodChain</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root { --blood-red: #8B0000; --dark-surface: #121212; }
+        .navbar-custom { background-color: var(--blood-red); }
+        .audit-trail { background: var(--dark-surface); color: #00ff41; font-family: 'Courier New', monospace; border-radius: 8px; }
+        .card { border: none; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075); }
+        .badge-pending { background-color: #ffc107; color: #000; }
+        .badge-approved { background-color: #0dcaf0; color: #fff; }
+    </style>
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom shadow mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/"><i class="bi bi-droplet-fill"></i> BLOODCHAIN</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link text-white fw-bold" href="/logout">Logout ({{ current_user.username }})</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                <i class="bi bi-info-circle-fill"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="mb-0">{{ current_user.role|capitalize }} Dashboard</h2>
+                <p class="text-muted small mb-0">Logged in as: <strong>{{ current_user.username }}</strong></p>
+            </div>
+            <div class="text-muted small">System Date: 2026-02-25</div>
+        </div>
+
+        {% if current_user.username == 'dr kiboko' %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-muted">Administrative Overview</h5>
+            <a href="{{ url_for('download_ledger') }}" class="btn btn-sm btn-dark">
+                <i class="bi bi-download"></i> Download Full JSON Ledger
+            </a>
+        </div>
+
+        {% if stats.low_stock %}
+        <div class="alert alert-warning border-danger shadow-sm d-flex align-items-center mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-4 me-3 text-danger"></i>
+            <div>
+                <strong class="text-danger">Critical Stock Alert:</strong> 
+                The following blood types are below 5 units: 
+                {% for type in stats.low_stock %}
+                    <span class="badge bg-danger ms-1">{{ type }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-3"><div class="card p-3 text-center border-start border-danger border-4">
+                <h3 class="text-danger">{{ stats.pending }}</h3><p class="mb-0 small">Pending Requests</p>
+            </div></div>
+            <div class="col-md-3"><div class="card p-3 text-center border-start border-primary border-4">
+                <h3 class="text-primary">{{ stats.hospitals }}</h3><p class="mb-0 small">Hospitals Registered</p>
+            </div></div>
+            <div class="col-md-3"><div class="card p-3 text-center border-start border-success border-4">
+                <h3 class="text-success">{{ stats.donors }}</h3><p class="mb-0 small">Active Donors</p>
+            </div></div>
+            <div class="col-md-3"><div class="card p-3 text-center border-start border-dark border-4">
+                <h3 class="text-dark">{{ stats.total_units }}</h3><p class="mb-0 small">Total Stock (Units)</p>
+            </div></div>
+        </div>
+
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-white fw-bold">Hospital Request Queue</div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Hospital</th><th>Type</th><th>Units</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests if req.status == 'Pending' %}
+                        <tr>
+                            <td><strong>{{ req.hospital_name }}</strong></td>
+                            <td><span class="badge bg-danger">{{ req.blood_type }}</span></td>
+                            <td>{{ req.units_requested }}</td>
+                            <td>
+                                <a href="{{ url_for('admin_action', req_id=req.id, action='approve') }}" class="btn btn-sm btn-success px-3">Approve</a>
+                                <a href="{{ url_for('admin_action', req_id=req.id, action='reject') }}" class="btn btn-sm btn-outline-dark px-3">Reject</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-white fw-bold">Live Inventory Monitoring</div>
+            <div class="card-body">
+                <div class="row">
+                    {% for item in inventory %}
+                    <div class="col-md-2 text-center border-end">
+                        <h6 class="mb-0">{{ item.blood_type }}</h6>
+                        <span class="fs-4 fw-bold text-danger">{{ item.total }}</span> <small>Units</small>
+                    </div>
+                    {% else %}
+                    <div class="col-12 text-center text-muted">No inventory records available.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if current_user.role == 'hospital' %}
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-header bg-danger text-white fw-bold"><i class="bi bi-plus-circle"></i> New Blood Request</div>
+                    <div class="card-body">
+                        <form action="{{ url_for('request_blood') }}" method="POST">
+                            <div class="mb-3">
+                                <label class="small fw-bold">Blood Group Required</label>
+                                <select name="blood_type" class="form-select" required>
+                                    <option value="" selected disabled>Select Type</option>
+                                    <option value="A+">A+</option><option value="B+">B+</option>
+                                    <option value="O+">O+</option><option value="AB+">AB+</option>
+                                    <option value="A-">A-</option><option value="B-">B-</option>
+                                    <option value="O-">O-</option><option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="small fw-bold">Required Units</label>
+                                <input type="number" name="units" class="form-control" placeholder="Quantity" min="1" required>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100 fw-bold">SUBMIT REQUEST</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white fw-bold">My Blood Requests & Tracking</div>
+                    <div class="table-responsive">
+                        <table class="table mb-0 align-middle">
+                            <thead class="table-light"><tr><th>Blood Type</th><th>Requested</th><th>Fulfilled</th><th>Status</th></tr></thead>
+                            <tbody>
+                                {% for req in requests %}
+                                <tr>
+                                    <td><span class="badge bg-danger">{{ req.blood_type }}</span></td>
+                                    <td>{{ req.units_requested }} Units</td>
+                                    <td>
+                                        <div class="progress" style="height: 10px; width: 100px;">
+                                            {% set perc = (req.units_fulfilled / req.units_requested * 100)|int %}
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ perc }}%"></div>
+                                        </div>
+                                        <small>{{ req.units_fulfilled }} / {{ req.units_requested }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if req.status=='Pending' %}badge-pending{% elif req.status=='Approved' %}badge-approved{% elif req.status=='Completed' %}bg-success{% else %}bg-secondary{% endif %}">
+                                            {{ req.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="4" class="text-center text-muted py-4">No requests found. Start by making a request.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if current_user.role == 'donor' %}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4 border-danger shadow-sm">
+                    <div class="card-header bg-danger text-white fw-bold">Urgent Needs for {{ current_user.blood_type }}</div>
+                    <div class="card-body">
+                        {% if requests %}
+                            {% for req in requests %}
+                            <div class="p-3 bg-white border rounded mb-3 shadow-sm d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0 fw-bold">{{ req.hospital_name }}</h6>
+                                    <small class="text-muted">Need: {{ req.units_requested - req.units_fulfilled }} more units</small>
+                                </div>
+                                <form action="/donate" method="POST" class="d-flex gap-2">
+                                    <input type="hidden" name="req_id" value="{{ req.id }}">
+                                    <input type="number" name="units_to_donate" class="form-control form-control-sm" style="width:70px" min="1" required>
+                                    <button class="btn btn-sm btn-success">Donate</button>
+                                </form>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-center text-muted py-4">No active requests for your blood type at this time.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white fw-bold">My Verified Donation History</div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead><tr><th>Date</th><th>Units</th><th class="text-end">Certificate</th></tr></thead>
+                            <tbody>
+                                {% for h in history %}
+                                <tr>
+                                    <td>{{ h.timestamp.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ h.units_donated }} Units</td>
+                                    <td class="text-end">
+                                        <a href="{{ url_for('certificate', donation_id=h.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-patch-check"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="3" class="text-center text-muted py-4">You haven't made any donations yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="mt-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0 text-secondary"><i class="bi bi-shield-check"></i> Global Immutable Ledger</h5>
+                <a href="/verify" class="btn btn-sm btn-outline-secondary">Open Explorer</a>
+            </div>
+            <div class="audit-trail p-4 shadow-lg overflow-auto" style="max-height: 400px;">
+                {% for block in chain|reverse %}
+                <div class="mb-3 border-bottom border-secondary pb-2">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-danger fw-bold">BLOCK #{{ block.index }}</span>
+                        <span class="text-muted small">{{ block.timestamp }}</span>
+                    </div>
+                    <div class="py-1 fw-bold text-light">{{ block.data }}</div>
+                    <div class="text-muted small" style="word-break: break-all; opacity: 0.7;">PREV: {{ block.previous_hash }}</div>
+                    <div class="text-muted small" style="word-break: break-all; color: #00ff41;">HASH: {{ block.hash }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

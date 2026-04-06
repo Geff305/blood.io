@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodChain | Secure Blood Management Kenya</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root { --blood-red: #8B0000; --deep-red: #5a0000; }
+        
+        .hero { 
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(90, 0, 0, 0.7)), 
+                        url('https://images.unsplash.com/photo-1615461066841-6116ecaaba7f?auto=format&fit=crop&q=80'); 
+            background-size: cover; 
+            background-position: center;
+            height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            color: white; 
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--blood-red);
+            margin-bottom: 1rem;
+        }
+
+        .btn-blood {
+            background-color: var(--blood-red);
+            color: white;
+            border: none;
+            transition: 0.3s;
+        }
+
+        .btn-blood:hover {
+            background-color: var(--deep-red);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        footer {
+            background-color: #1a1a1a;
+            color: #888;
+            padding: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero text-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <i class="bi bi-droplet-fill display-1 text-danger mb-3"></i>
+                    <h1 class="display-2 fw-bold">BloodChain</h1>
+                    <p class="lead mb-4 fs-3">A Transparent & Secure Blockchain Solution for Blood Bank Management in Kenya.</p>
+                    <p class="mb-5 opacity-75">Ensuring every drop is accounted for through immutable ledger technology. Connecting Hospitals, Donors, and Administrators in real-time.</p>
+                    <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                        <a href="/login" class="btn btn-light btn-lg px-5 fw-bold shadow">Login to Portal</a>
+                        <a href="/register" class="btn btn-outline-light btn-lg px-5">Join as Donor/Hospital</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="py-5 bg-white">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Why BloodChain?</h2>
+                <div class="mx-auto bg-danger" style="height: 3px; width: 60px;"></div>
+            </div>
+            <div class="row g-4 text-center">
+                <div class="col-md-4">
+                    <div class="p-4">
+                        <i class="bi bi-shield-lock-fill feature-icon"></i>
+                        <h4>Immutable Records</h4>
+                        <p class="text-muted">Every donation and blood request is hashed into a block, making the data tamper-proof and fully auditable.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-4">
+                        <i class="bi bi-lightning-charge-fill feature-icon"></i>
+                        <h4>Real-time Tracking</h4>
+                        <p class="text-muted">Hospitals can request blood instantly, and donors receive live alerts when their specific blood type is in critical demand.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-4">
+                        <i class="bi bi-patch-check-fill feature-icon"></i>
+                        <h4>Verified Certificates</h4>
+                        <p class="text-muted">Donors receive blockchain-verified certificates as proof of their life-saving contribution to the community.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5 bg-light">
+        <div class="container text-center">
+            <h2 class="fw-bold mb-4">How It Works</h2>
+            
+            <div class="row mt-5">
+                <div class="col-md-3">
+                    <span class="badge rounded-circle bg-danger mb-3 p-3">1</span>
+                    <h5>Registration</h5>
+                    <p class="small">Hospitals and Donors register their profiles and blood types.</p>
+                </div>
+                <div class="col-md-3">
+                    <span class="badge rounded-circle bg-danger mb-3 p-3">2</span>
+                    <h5>Requesting</h5>
+                    <p class="small">Hospitals submit urgent requests which are logged onto the chain.</p>
+                </div>
+                <div class="col-md-3">
+                    <span class="badge rounded-circle bg-danger mb-3 p-3">3</span>
+                    <h5>Donation</h5>
+                    <p class="small">Donors fulfill requests, creating an immutable transaction block.</p>
+                </div>
+                <div class="col-md-3">
+                    <span class="badge rounded-circle bg-danger mb-3 p-3">4</span>
+                    <h5>Verification</h5>
+                    <p class="small">Admin audits the ledger to ensure supply meets critical demand.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="text-center">
+        <div class="container">
+            <p class="mb-1">&copy; 2026 BloodChain Kenya. All Rights Reserved.</p>
+            <p class="small text-muted">A Permissioned Blockchain Ecosystem.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

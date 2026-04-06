@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | BloodChain Secure Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root { --blood-red: #8B0000; }
+        body { 
+            background: #f8f9fa;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        .login-card {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .login-header {
+            background-color: var(--blood-red);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        .btn-blood {
+            background-color: var(--blood-red);
+            color: white;
+            font-weight: bold;
+            padding: 0.8rem;
+        }
+        .btn-blood:hover {
+            background-color: #5a0000;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+                
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+
+                <div class="card login-card shadow-lg">
+                    <div class="login-header">
+                        <i class="bi bi-shield-lock-fill fs-1"></i>
+                        <h3 class="mt-2">Portal Login</h3>
+                        <p class="small mb-0 opacity-75">Secure Blood Management System</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <form action="{{ url_for('login') }}" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-muted">USERNAME</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-danger"></i></span>
+                                    <input type="text" name="username" class="form-control border-start-0 bg-light" placeholder="Enter username" required>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold text-muted">PASSWORD</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-key text-danger"></i></span>
+                                    <input type="password" name="password" class="form-control border-start-0 bg-light" placeholder="••••••••" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-blood w-100 mb-3 shadow-sm">AUTHENTICATE</button>
+                        </form>
+                        <div class="text-center">
+                            <span class="small text-muted">Don't have an account?</span>
+                            <a href="/register" class="small fw-bold text-danger text-decoration-none"> Register Now</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-4 text-muted small">
+                    <i class="bi bi-info-circle"></i> Authorized personnel only. 
+                    <br>All sessions are logged in the 2026 Ledger.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

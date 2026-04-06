@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Portal | BloodChain</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root { --blood-red: #d32f2f; --soft-bg: #fffcfc; }
+        body { background-color: var(--soft-bg); font-family: 'Inter', sans-serif; }
+        .donor-header { background: linear-gradient(45deg, #8B0000, #d32f2f); color: white; border-radius: 0 0 30px 30px; padding: 40px 0; margin-bottom: 40px; }
+        .card { border: none; border-radius: 16px; transition: all 0.3s ease; }
+        .request-card { border-left: 5px solid var(--blood-red); }
+        .unit-badge { background: #ffebee; color: var(--blood-red); font-weight: bold; padding: 5px 12px; border-radius: 20px; }
+        .btn-donate { background-color: var(--blood-red); color: white; font-weight: 700; border-radius: 8px; }
+        .btn-donate:hover { background-color: #b71c1c; color: white; }
+    </style>
+</head>
+<body>
+
+    <header class="donor-header shadow-sm">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="fw-bold mb-1">Welcome, {{ session['username'].title() }}</h1>
+                    <p class="mb-0 opacity-75">Your Blood Type: <strong>{{ session['blood_type'] }}</strong></p>
+                </div>
+                <a href="/logout" class="btn btn-outline-light">Sign Out</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Public Ledger Explorer | BloodChain</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .block-card { border-left: 5px solid #8B0000; margin-bottom: 20px; transition: 0.3s; }
+        .block-card:hover { transform: translateX(10px); }
+        .hash-text { font-family: 'Courier New', monospace; font-size: 0.85rem; word-break: break-all; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/dashboard"><i class="bi bi-box-seam"></i> BloodChain Explorer</a>
+            <a href="/dashboard" class="btn btn-outline-light btn-sm">Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Immutable Transaction Ledger</h2>
+            <p class="text-muted">Total Blocks in Chain: {{ ledger|length }}</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                {% for block in ledger | reverse %}
+                <div class="card block-card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-dark">BLOCK #{{ block.index }}</span>
+                            <small class="text-muted"><i class="bi bi-clock"></i> {{ block.timestamp }}</small>
+                        </div>
+                        
+                        <h5 class="fw-bold text-danger">{{ block.data }}</h5>
+                        
+                        <div class="mt-3 p-3 bg-light rounded">
+                            <div class="mb-2">
+                                <small class="fw-bold d-block text-muted small">CURRENT HASH</small>
+                                <span class="hash-text text-primary">{{ block.hash }}</span>
+                            </div>
+                            <div>
+                                <small class="fw-bold d-block text-muted small">PREVIOUS HASH</small>
+                                <span class="hash-text">{{ block.previous_hash }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+<a href="/ledger_explorer" class="nav-link"><i class="bi bi-database-check me-2"></i> Ledger Explorer</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 mb-4">
+                <h4 class="fw-bold"><i class="bi bi-droplet-half text-danger"></i> Available Requests for Your Blood Type</h4>
+            </div>
+
+            {% for r in available %}
+            <div class="col-md-6 mb-4">
+                <div class="card request-card shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between mb-3">
+                            <h5 class="fw-bold mb-0">{{ r.hospital.upper() }}</h5>
+                            <span class="unit-badge">Hospital Needs: {{ r.units }} Units</span>
+                        </div>
+                        
+                        <p class="text-muted small">This request was verified and approved by Dr. Kiboko on {{ r.timestamp }}.</p>
+                        <hr>
+                        
+                        <form action="/donate/{{ r.id }}" method="POST">
+                            <div class="row align-items-end">
+                                <div class="col-8">
+                                    <label class="form-label small fw-bold text-muted">HOW MANY UNITS WILL YOU DONATE?</label>
+                                    <div class="input-group">
+                                        <input type="number" name="units_to_donate" class="form-control" value="1" min="1" max="{{ r.units }}" required>
+                                        <span class="input-group-text">Units</span>
+                                    </div>
+                                    <small class="text-info">Maximum allowed: {{ r.units }}</small>
+                                </div>
+                                <div class="col-4">
+                                    <button type="submit" class="btn btn-donate w-100">DONATE</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">No approved requests currently match your blood type ({{ session['blood_type'] }}).</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="card shadow-sm mb-5">
+            <div class="card-header bg-white py-3"><h5 class="mb-0 fw-bold">Your Life-Saving History</h5></div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr><th>Date</th><th>Hospital</th><th>Units Donated</th><th>Certificate</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for d in history | reverse %}
+                        <tr>
+                            <td>{{ d.date }}</td>
+                            <td>{{ d.hospital }}</td>
+                            <td><span class="badge bg-dark">{{ d.units }} Units</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-danger" onclick="printCert('{{d.donor}}', '{{d.hospital}}', '{{d.date}}', '{{d.units}}')">
+                                    <i class="bi bi-award"></i> View Certificate
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function printCert(name, hosp, date, units) {
+            let win = window.open('', '', 'width=800,height=600');
+            win.document.write(`
+                <div style="border:10px double #8B0000; padding:50px; text-align:center; font-family:sans-serif;">
+                    <h1 style="color:#8B0000;">BloodChain Certificate</h1>
+                    <hr>
+                    <p>This certifies that <strong>${name.toUpperCase()}</strong></p>
+                    <p>successfully donated <strong>${units} Units</strong></p>
+                    <p>to <strong>${hosp}</strong></p>
+                    <p>on ${date}</p>
+                    <p style="margin-top:50px; font-style:italic;">Verified by Admin Dr. Kiboko via Blockchain Ledger</p>
+                </div>
+            `);
+            win.document.close();
+            win.print();
+        }
+    </script>
+</body>
+</html>
